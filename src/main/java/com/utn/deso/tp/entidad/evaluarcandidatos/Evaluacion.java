@@ -39,4 +39,9 @@ public class Evaluacion {
 
     @OneToMany(mappedBy = "evaluacion", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Cuestionario> cuestionarios = new ArrayList<>();
+
+    public void agregarCuestionario(Cuestionario cuestionario) {
+        this.cuestionarios.add(cuestionario);
+        cuestionario.setEvaluacion(this);
+    }
 }

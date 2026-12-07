@@ -11,6 +11,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "resultado_competencia")
 @Getter
@@ -23,6 +25,8 @@ public class ResultadoCompetencia {
     private Long id;
 
     private Double puntajeObtenido;
+
+    private LocalDateTime fechaCalculo;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "cuestionario_id")

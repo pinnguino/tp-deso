@@ -11,6 +11,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "respuesta_cuestionario")
 @Getter
@@ -23,6 +25,8 @@ public class RespuestaCuestionario {
     private Long id;
 
     private Integer numeroBloque;
+
+    private LocalDateTime fechaRespuesta;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "cuestionario_id")

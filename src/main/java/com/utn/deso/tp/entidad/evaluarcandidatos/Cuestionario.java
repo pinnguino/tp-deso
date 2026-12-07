@@ -39,6 +39,8 @@ public class Cuestionario {
 
     private LocalDateTime fechaFin;
 
+    private LocalDateTime fechaUltimoIngreso;
+
     private Integer cantidadAccesos;
 
     private Double puntajeObtenido;
@@ -47,6 +49,10 @@ public class Cuestionario {
     private TipoEstado estado;
 
     private LocalDateTime fechaCambioEstado;
+
+    private Integer numPregFactor;
+
+    private Integer numPregBloque;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "evaluacion_id")
