@@ -1,4 +1,4 @@
-package entidad.usuariosycandidatos;
+package com.utn.deso.tp.entidad.usuariosycandidatos;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
