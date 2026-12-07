@@ -2,7 +2,7 @@ package com.utn.deso.tp.gestor;
 
 import com.utn.deso.tp.dao.UsuarioDAO;
 import com.utn.deso.tp.entidad.usuariosycandidatos.Usuario;
-import com.utn.deso.tp.servicio.ServicioAutenticacionLDAP;
+import com.utn.deso.tp.servicios.ServicioAutenticacionLDAP;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;

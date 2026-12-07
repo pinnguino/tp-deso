@@ -1,4 +1,4 @@
-package com.utn.deso.tp.servicio;
+package com.utn.deso.tp.servicios;
 
 public interface ServicioAutenticacionLDAP {
 
