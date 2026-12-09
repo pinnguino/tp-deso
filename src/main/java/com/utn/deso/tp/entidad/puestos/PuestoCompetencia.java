@@ -1,5 +1,6 @@
 package com.utn.deso.tp.entidad.puestos;
 
+import com.utn.deso.tp.entidad.competencias.Competencia;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -27,4 +28,8 @@ public class PuestoCompetencia {
     @ManyToOne(optional = false)
     @JoinColumn(name = "puesto_id")
     private Puesto puesto;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "competencia_id")
+    private Competencia competencia;
 }

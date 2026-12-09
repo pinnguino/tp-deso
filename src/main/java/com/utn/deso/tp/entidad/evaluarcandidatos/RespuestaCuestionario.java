@@ -1,5 +1,7 @@
 package com.utn.deso.tp.entidad.evaluarcandidatos;
 
+import com.utn.deso.tp.entidad.preguntas.ItemsRespuesta;
+import com.utn.deso.tp.entidad.preguntas.Pregunta;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,4 +33,12 @@ public class RespuestaCuestionario {
     @ManyToOne(optional = false)
     @JoinColumn(name = "cuestionario_id")
     private Cuestionario cuestionario;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "pregunta_id")
+    private Pregunta pregunta;
+
+    @ManyToOne
+    @JoinColumn(name = "item_respuesta_id")
+    private ItemsRespuesta itemsRespuesta;
 }

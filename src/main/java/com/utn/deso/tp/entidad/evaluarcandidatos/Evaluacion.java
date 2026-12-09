@@ -7,8 +7,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,8 +33,9 @@ public class Evaluacion {
 
     private String nombreArchivoExcel;
 
-    @OneToOne(optional = false)
-    @JoinColumn(name = "puesto_id", unique = true)
+    // Un puesto puede tener varias evaluaciones a lo largo del tiempo (CU028, paso 6)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "puesto_id")
     private Puesto puesto;
 
     @OneToMany(mappedBy = "evaluacion", cascade = CascadeType.ALL, orphanRemoval = true)

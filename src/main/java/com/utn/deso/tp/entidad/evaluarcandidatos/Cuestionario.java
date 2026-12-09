@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import com.utn.deso.tp.entidad.usuariosycandidatos.Candidato;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -58,9 +59,23 @@ public class Cuestionario {
     @JoinColumn(name = "evaluacion_id")
     private Evaluacion evaluacion;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "nro_candidato")
+    private Candidato candidato;
+
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RespuestaCuestionario> respuestas = new ArrayList<>();
 
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ResultadoCompetencia> resultados = new ArrayList<>();
+
+    public void agregarRespuesta(RespuestaCuestionario respuesta) {
+        this.respuestas.add(respuesta);
+        respuesta.setCuestionario(this);
+    }
+
+    public void agregarResultado(ResultadoCompetencia resultado) {
+        this.resultados.add(resultado);
+        resultado.setCuestionario(this);
+    }
 }

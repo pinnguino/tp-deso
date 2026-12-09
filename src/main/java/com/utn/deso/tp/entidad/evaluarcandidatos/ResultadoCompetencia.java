@@ -1,5 +1,6 @@
 package com.utn.deso.tp.entidad.evaluarcandidatos;
 
+import com.utn.deso.tp.entidad.competencias.Competencia;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,4 +32,8 @@ public class ResultadoCompetencia {
     @ManyToOne(optional = false)
     @JoinColumn(name = "cuestionario_id")
     private Cuestionario cuestionario;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "competencia_id")
+    private Competencia competencia;
 }
