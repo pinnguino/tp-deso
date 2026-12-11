@@ -32,4 +32,8 @@ public class Usuario {
 
     @Column(name = "tipo_usuario", nullable = false)
     private String tipoUsuario;
+
+    /** Hash BCrypt de la contraseña (CU001, decisión 9.1). Nunca se guarda en texto plano. */
+    @Column(name = "contrasenia_hash", nullable = false)
+    private String contraseniaHash;
 }
