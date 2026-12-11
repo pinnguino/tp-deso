@@ -1,0 +1,14 @@
+@startuml uc_Autenticacion
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+	BackgroundColor #F5ECD7
+	BorderColor #5A4A2F
+}
+
+actor "UsuarioNoAutenticado\n//(from Actores)//" as UsuarioNoAutenticado
+
+usecase "CDU001 - Autenticar\nusuario" as CDU001
+
+UsuarioNoAutenticado -- CDU001
+@enduml

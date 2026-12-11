@@ -1,0 +1,24 @@
+@startuml uc_Evaluaciones
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+	BackgroundColor #F5ECD7
+	BorderColor #5A4A2F
+}
+
+actor "Consultor\n//(from Actores)//" as Consultor
+actor "Candidato\n//(from Actores)//" as Candidato
+
+usecase "CDU008 - Gestionar\nPuestos" as CDU008
+usecase "CDU009 - Dar de Alta\nPuesto" as CDU009
+usecase "CDU010 - Modificar\nPuesto" as CDU010
+usecase "CDU011 - Dar de baja\nPuesto" as CDU011
+usecase "CDU026 - Completar\nCuestionario" as CDU026
+
+Consultor -- CDU008
+Candidato -- CDU026
+
+CDU009 .> CDU008 : <<extend>>
+CDU008 .> CDU010 : <<include>>
+CDU011 .> CDU008 : <<extend>>
+@enduml

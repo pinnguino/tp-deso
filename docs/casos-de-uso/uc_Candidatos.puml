@@ -1,0 +1,25 @@
+@startuml uc_Candidatos
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+	BackgroundColor #F5ECD7
+	BorderColor #5A4A2F
+}
+
+actor "Consultor\n//(from Actores)//" as Consultor
+
+usecase "CDU002 - Gestionar\nCandidatos" as CDU002
+usecase "CDU003 - Dar de Alta\nCandidato" as CDU003
+usecase "CDU004 - Modificar\ncandidato" as CDU004
+usecase "CDU005 - Dar de baja\nCandidato" as CDU005
+usecase "CDU006 - Importar\nCandidatos" as CDU006
+usecase "CDU025 - Evaluar a\nCandidatos" as CDU025
+
+Consultor -- CDU002
+Consultor -- CDU006
+Consultor -- CDU025
+
+CDU003 .> CDU002 : <<extend>>
+CDU002 .> CDU004 : <<include>>
+CDU005 .> CDU002 : <<extend>>
+@enduml
