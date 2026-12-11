@@ -192,15 +192,15 @@ package "Gestores (Lógica de Negocio)" #E6F2FF {
     + generarPreguntaConIA(competencia: String, factor: String): PreguntaDTO
   }
   class GestorEvaluacion <<Control>> {
-    + validarCuestionariosActivos(candidatos: List<CandidatoDTO>): List<CandidatoAEvaluarDTO>
+    + validarCuestionariosActivos(candidatos: List<CandidatoAEvaluarDTO>): List<CandidatoAEvaluarDTO>
     + seleccionarPuesto(idPuesto: Long): List<PuestoCompetenciaDTO>
     + validarCondicionesFactores(idPuesto: Long): List<String>
     + generarClaves(candidatos: List<CandidatoAEvaluarDTO>): List<CandidatoClaveDTO>
     + generarEvaluacion(idPuesto: Long, claves: List<CandidatoClaveDTO>): Evaluacion
     - generarClaveIngreso(): String
-    + emitirReporteComparativo(idCandidato: Long, idPuesto: Long): ReporteComparativoDTO
+    + emitirReporteComparativo(nroCandidato: String, idPuesto: Long): ReporteComparativoDTO
     + emitirOrdenDeMerito(idPuesto: Long, idsEvaluaciones: List<Long>): OrdenMeritoDTO
-    + exportarAExcel(ruta: String, claves: List<CandidatoClaveDTO>): Boolean
+    + exportarAExcel(rutaCarpeta: String, idPuesto: Long, claves: List<CandidatoClaveDTO>): Boolean
   }
   class GestorCuestionarios <<Control>> {
     + obtenerCuestionarioActivo(nroCandidato: String): CuestionarioDTO
