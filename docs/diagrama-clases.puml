@@ -225,6 +225,7 @@ package "Acceso a Datos (DAO)" #FFF2E6 {
     + actualizar(candidato: Candidato): void
     + eliminar(nroCandidato: String): void
     + buscarPorId(nroCandidato: String): Candidato
+    + buscarPorDocumento(tipoDocumento: String, nroDocumento: String): Candidato
     + buscarCandidatos(apellido: String, nombre: String, nroCandidato: String): List<Candidato>
   }
   interface PuestoDAO {
@@ -491,6 +492,7 @@ GestorAutenticacion .down.> ServicioAutenticacionLDAP : usa
 GestorAutenticacion .down.> CandidatosDAO : usa
 GestorAutenticacion .down.> CuestionarioDAO : usa
 GestorAutenticacion .down.> CuestionarioDTO : arma
+GestorAutenticacion .down.> GestorCuestionarios : usa
 GestorAuditoria .down.> RegistroAuditoria : administra >
 GestorAuditoria .down.> AuditoriaDAO : usa
 GestorCandidatos .down.> Candidato : administra >
