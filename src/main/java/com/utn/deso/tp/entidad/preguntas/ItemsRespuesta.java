@@ -1,23 +1,18 @@
 package com.utn.deso.tp.entidad.preguntas;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 @Setter
 @Getter
 @NoArgsConstructor
+@AllArgsConstructor
 
 
 public class ItemsRespuesta {
-    private Integer id;
+    private Long id;
     private Integer orden;
     private String descripcion;
     private Double ponderacion;
     private OpcionDeRespuesta opcionDeRespuesta;
-
-    public ItemsRespuesta(Integer id, Integer orden, String descripcion, Double ponderacion, OpcionDeRespuesta opcionDeRespuesta) {
-        this.id = id;
-        this.orden = orden;
-        this.ponderacion = ponderacion;
-        this.opcionDeRespuesta = opcionDeRespuesta;
-    }
 }

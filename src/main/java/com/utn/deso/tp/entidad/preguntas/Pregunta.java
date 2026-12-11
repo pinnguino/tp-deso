@@ -10,14 +10,14 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Pregunta {
-    private Integer id;
+    private Long id;
     private String nombre;
     private String enunciado;
     private String descripcion;
     private Boolean eliminado;
     private List<ItemsRespuesta> items = new ArrayList<>();
 
-    public Pregunta(Integer id, String nombre, String enunciado, String descripcion, Boolean eliminado, List<ItemsRespuesta> items) {
+    public Pregunta(Long id, String nombre, String enunciado, String descripcion, Boolean eliminado, List<ItemsRespuesta> items) {
         this.id = id;
         this.nombre = nombre;
         this.enunciado = enunciado;
