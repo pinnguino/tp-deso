@@ -15,4 +15,7 @@ public interface CandidatosDAO {
     Candidato buscarPorId(String nroCandidato);
 
     List<Candidato> buscarCandidatos(String apellido, String nombre, String nroCandidato);
+
+    /** CU001, paso 3.A.2: candidato vigente por tipo y número de documento, o null. */
+    Candidato buscarPorDocumento(String tipoDocumento, String nroDocumento);
 }

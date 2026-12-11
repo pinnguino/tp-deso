@@ -1,6 +1,11 @@
 package com.utn.deso.tp.servicios;
 
+import com.utn.deso.tp.dao.CandidatosDAO;
+import com.utn.deso.tp.dao.CuestionarioDAO;
 import com.utn.deso.tp.dao.UsuarioDAO;
+import com.utn.deso.tp.dto.CuestionarioDTO;
+import com.utn.deso.tp.entidad.evaluarcandidatos.Cuestionario;
+import com.utn.deso.tp.entidad.usuariosycandidatos.Candidato;
 import com.utn.deso.tp.entidad.usuariosycandidatos.Usuario;
 import com.utn.deso.tp.excepciones.ReglaNegocioException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,8 +31,14 @@ public class GestorAutenticacion {
     private static final String MENSAJE_USUARIO_INVALIDO = "El usuario o la contraseña no son válidos";
     private static final int BYTES_TOKEN = 32;
 
+    private static final String MENSAJE_CANDIDATO_INVALIDO =
+            "Los datos ingresados no son válidos o no existe un cuestionario para el Candidato";
+
     private final UsuarioDAO usuarioDAO;
     private final ServicioAutenticacionLDAP servicioAutenticacionLDAP;
+    private final CandidatosDAO candidatosDAO;
+    private final CuestionarioDAO cuestionarioDAO;
+    private final GestorCuestionarios gestorCuestionarios;
     private final Duration duracionSesion;
     private final Clock reloj;
     private final SecureRandom aleatorio = new SecureRandom();
@@ -37,16 +48,42 @@ public class GestorAutenticacion {
 
     @Autowired
     public GestorAutenticacion(UsuarioDAO usuarioDAO, ServicioAutenticacionLDAP servicioAutenticacionLDAP,
+                               CandidatosDAO candidatosDAO, CuestionarioDAO cuestionarioDAO,
+                               GestorCuestionarios gestorCuestionarios,
                                @Value("${app.sesion.duracion-horas:8}") long duracionHoras) {
-        this(usuarioDAO, servicioAutenticacionLDAP, Duration.ofHours(duracionHoras), Clock.systemDefaultZone());
+        this(usuarioDAO, servicioAutenticacionLDAP, candidatosDAO, cuestionarioDAO, gestorCuestionarios,
+                Duration.ofHours(duracionHoras), Clock.systemDefaultZone());
     }
 
     GestorAutenticacion(UsuarioDAO usuarioDAO, ServicioAutenticacionLDAP servicioAutenticacionLDAP,
-                        Duration duracionSesion, Clock reloj) {
+                        CandidatosDAO candidatosDAO, CuestionarioDAO cuestionarioDAO,
+                        GestorCuestionarios gestorCuestionarios, Duration duracionSesion, Clock reloj) {
         this.usuarioDAO = usuarioDAO;
         this.servicioAutenticacionLDAP = servicioAutenticacionLDAP;
+        this.candidatosDAO = candidatosDAO;
+        this.cuestionarioDAO = cuestionarioDAO;
+        this.gestorCuestionarios = gestorCuestionarios;
         this.duracionSesion = duracionSesion;
         this.reloj = reloj;
+    }
+
+    /**
+     * CU001, paso 3.A.2: el candidato entra con tipo y número de documento y la clave de su cuestionario
+     * activo o en proceso. Cualquier falla devuelve el mismo mensaje (3.A.2.2).
+     */
+    public CuestionarioDTO autenticarCandidato(String tipoDocumento, String nroDocumento, String clave) {
+        if (tipoDocumento == null || nroDocumento == null || clave == null) {
+            throw new ReglaNegocioException(MENSAJE_CANDIDATO_INVALIDO);
+        }
+        Candidato candidato = candidatosDAO.buscarPorDocumento(tipoDocumento.trim(), nroDocumento.trim());
+        if (candidato == null) {
+            throw new ReglaNegocioException(MENSAJE_CANDIDATO_INVALIDO);
+        }
+        Cuestionario cuestionario = cuestionarioDAO.buscarActivoPorCandidato(candidato.getNroCandidato());
+        if (cuestionario == null || !clave.trim().equals(cuestionario.getClaveIngreso())) {
+            throw new ReglaNegocioException(MENSAJE_CANDIDATO_INVALIDO);
+        }
+        return gestorCuestionarios.obtenerCuestionarioActivo(candidato.getNroCandidato());
     }
 
     public Boolean autenticarUsuario(String usuario, String contrasenia) {

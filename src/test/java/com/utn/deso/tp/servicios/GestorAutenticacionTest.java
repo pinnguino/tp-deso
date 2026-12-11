@@ -1,6 +1,11 @@
 package com.utn.deso.tp.servicios;
 
+import com.utn.deso.tp.dao.CandidatosDAO;
+import com.utn.deso.tp.dao.CuestionarioDAO;
 import com.utn.deso.tp.dao.UsuarioDAO;
+import com.utn.deso.tp.dto.CuestionarioDTO;
+import com.utn.deso.tp.entidad.evaluarcandidatos.Cuestionario;
+import com.utn.deso.tp.entidad.usuariosycandidatos.Candidato;
 import com.utn.deso.tp.entidad.usuariosycandidatos.Usuario;
 import com.utn.deso.tp.excepciones.ReglaNegocioException;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +34,15 @@ class GestorAutenticacionTest {
     @Mock
     private ServicioAutenticacionLDAP servicioAutenticacion;
 
+    @Mock
+    private CandidatosDAO candidatosDAO;
+
+    @Mock
+    private CuestionarioDAO cuestionarioDAO;
+
+    @Mock
+    private GestorCuestionarios gestorCuestionarios;
+
     private Instant ahora;
     private GestorAutenticacion gestor;
 
@@ -36,7 +50,62 @@ class GestorAutenticacionTest {
     void setUp() {
         ahora = Instant.parse("2026-12-10T08:00:00Z");
         Clock reloj = Clock.fixed(ahora, ZoneOffset.UTC);
-        gestor = new GestorAutenticacion(usuarioDAO, servicioAutenticacion, Duration.ofHours(8), reloj);
+        gestor = new GestorAutenticacion(usuarioDAO, servicioAutenticacion, candidatosDAO, cuestionarioDAO,
+                gestorCuestionarios, Duration.ofHours(8), reloj);
+    }
+
+    @Test
+    void autenticarCandidatoDevuelveElCuestionarioConClaveCorrecta() {
+        Candidato candidato = new Candidato();
+        candidato.setNroCandidato("C001");
+        Cuestionario cuestionario = new Cuestionario();
+        cuestionario.setClaveIngreso("ABC12345");
+        CuestionarioDTO esperado = new CuestionarioDTO();
+        when(candidatosDAO.buscarPorDocumento("DNI", "30111222")).thenReturn(candidato);
+        when(cuestionarioDAO.buscarActivoPorCandidato("C001")).thenReturn(cuestionario);
+        when(gestorCuestionarios.obtenerCuestionarioActivo("C001")).thenReturn(esperado);
+
+        CuestionarioDTO resultado = gestor.autenticarCandidato("DNI", "30111222", "ABC12345");
+
+        assertEquals(esperado, resultado);
+    }
+
+    @Test
+    void autenticarCandidatoRechazaDocumentoInexistente() {
+        when(candidatosDAO.buscarPorDocumento("DNI", "99999999")).thenReturn(null);
+
+        ReglaNegocioException excepcion = assertThrows(ReglaNegocioException.class,
+                () -> gestor.autenticarCandidato("DNI", "99999999", "ABC12345"));
+
+        assertEquals("Los datos ingresados no son válidos o no existe un cuestionario para el Candidato",
+                excepcion.getMessage());
+    }
+
+    @Test
+    void autenticarCandidatoRechazaClaveIncorrecta() {
+        Candidato candidato = new Candidato();
+        candidato.setNroCandidato("C001");
+        Cuestionario cuestionario = new Cuestionario();
+        cuestionario.setClaveIngreso("ABC12345");
+        when(candidatosDAO.buscarPorDocumento("DNI", "30111222")).thenReturn(candidato);
+        when(cuestionarioDAO.buscarActivoPorCandidato("C001")).thenReturn(cuestionario);
+
+        ReglaNegocioException excepcion = assertThrows(ReglaNegocioException.class,
+                () -> gestor.autenticarCandidato("DNI", "30111222", "XXXXXXXX"));
+
+        assertEquals("Los datos ingresados no son válidos o no existe un cuestionario para el Candidato",
+                excepcion.getMessage());
+    }
+
+    @Test
+    void autenticarCandidatoRechazaCandidatoSinCuestionarioActivo() {
+        Candidato candidato = new Candidato();
+        candidato.setNroCandidato("C001");
+        when(candidatosDAO.buscarPorDocumento("DNI", "30111222")).thenReturn(candidato);
+        when(cuestionarioDAO.buscarActivoPorCandidato("C001")).thenReturn(null);
+
+        assertThrows(ReglaNegocioException.class,
+                () -> gestor.autenticarCandidato("DNI", "30111222", "ABC12345"));
     }
 
     @Test
@@ -89,7 +158,7 @@ class GestorAutenticacionTest {
             }
         };
         GestorAutenticacion conReloj = new GestorAutenticacion(usuarioDAO, servicioAutenticacion,
-                Duration.ofHours(8), reloj);
+                candidatosDAO, cuestionarioDAO, gestorCuestionarios, Duration.ofHours(8), reloj);
         String token = conReloj.iniciarSesion("docente", "clave");
 
         momento[0] = ahora.plus(Duration.ofHours(7).plusMinutes(59));

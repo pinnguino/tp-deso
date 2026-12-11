@@ -76,4 +76,17 @@ public class CandidatosDAOImpl implements CandidatosDAO {
 
         return query.getResultList();
     }
+
+    @Override
+    public Candidato buscarPorDocumento(String tipoDocumento, String nroDocumento) {
+        return em.createQuery(
+                        "SELECT c FROM Candidato c WHERE c.tipoDocumento = :tipo AND c.nroDocumento = :nro "
+                                + "AND c.eliminado = false",
+                        Candidato.class)
+                .setParameter("tipo", tipoDocumento)
+                .setParameter("nro", nroDocumento)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
 }
