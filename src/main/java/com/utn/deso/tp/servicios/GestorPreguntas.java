@@ -7,6 +7,7 @@ import com.utn.deso.tp.dto.ItemRespuestaDTO;
 import com.utn.deso.tp.dto.OpcionDeRespuestaDTO;
 import com.utn.deso.tp.dto.PreguntaDTO;
 import com.utn.deso.tp.entidad.competencias.Factor;
+import com.utn.deso.tp.entidad.preguntas.ItemOpcionDeRespuesta;
 import com.utn.deso.tp.entidad.preguntas.ItemsRespuesta;
 import com.utn.deso.tp.entidad.preguntas.OpcionDeRespuesta;
 import com.utn.deso.tp.entidad.preguntas.Pregunta;
@@ -129,14 +130,14 @@ public class GestorPreguntas {
     }
 
     /**
-     * CU029, pasos 2 y 3. Alta de opción de respuesta.
-     * [ACLARAR 13] Pendiente: no se persisten los items de la opción hasta definir dónde se guardan.
+     * CU029, pasos 2 y 3. Alta de opción de respuesta con su lista de opciones (ItemOpcionDeRespuesta).
      */
     @Transactional
     public void darAltaOpcionRespuesta(OpcionDeRespuestaDTO dto) {
         validarDatosOpcionDeRespuesta(dto, true);
 
         String nombre = normalizar(dto.getNombre());
+        // CU029, paso 2.B: el nombre ya existe
         boolean existeNombre = opcionDeRespuestaDAO.buscarPorCriterio(null).stream()
                 .filter(o -> !Boolean.TRUE.equals(o.getEliminado()))
                 .anyMatch(o -> nombre.equalsIgnoreCase(o.getNombre()));
@@ -148,12 +149,15 @@ public class GestorPreguntas {
         opcion.setNombre(nombre);
         opcion.setDescripcion(normalizar(dto.getDescripcion()));
         opcion.setEliminado(false);
+        for (ItemRespuestaDTO itemDto : dto.getItems()) {
+            opcion.agregarItem(new ItemOpcionDeRespuesta(itemDto.getOrden(), normalizar(itemDto.getDescripcion())));
+        }
         opcionDeRespuestaDAO.guardar(opcion);
     }
 
     /**
-     * CU030, pasos 2 y 3. El nombre es de solo lectura.
-     * [ACLARAR 13] Pendiente: la lista de opciones no se actualiza hasta definir dónde se guarda.
+     * CU030, pasos 2 y 3. El nombre es de solo lectura y no se agregan ni quitan opciones:
+     * solo cambian la descripción de la opción y las descripciones de sus items, por orden.
      */
     @Transactional
     public void modificarOpcionRespuesta(OpcionDeRespuestaDTO dto) {
@@ -163,7 +167,18 @@ public class GestorPreguntas {
         validarDatosOpcionDeRespuesta(dto, false);
 
         OpcionDeRespuesta opcion = obtenerOpcion(dto.getId());
+        if (dto.getItems().size() != opcion.getItems().size()) {
+            throw new ValidacionException(List.of("No se pueden agregar ni quitar opciones de respuesta"));
+        }
         opcion.setDescripcion(normalizar(dto.getDescripcion()));
+        for (ItemRespuestaDTO itemDto : dto.getItems()) {
+            ItemOpcionDeRespuesta item = opcion.getItems().stream()
+                    .filter(i -> Objects.equals(i.getOrden(), itemDto.getOrden()))
+                    .findFirst()
+                    .orElseThrow(() -> new ValidacionException(List.of(
+                            "No se pueden agregar ni quitar opciones de respuesta")));
+            item.setDescripcion(normalizar(itemDto.getDescripcion()));
+        }
         opcionDeRespuestaDAO.actualizar(opcion);
     }
 
@@ -212,14 +227,31 @@ public class GestorPreguntas {
         return pregunta;
     }
 
+    /**
+     * CU021, paso 1 (grilla): orden y descripción salen de la opción de respuesta (solo lectura),
+     * y la ponderación la carga el actor (editable). Cada orden de la opción debe tener su ponderación.
+     */
     private void cargarItems(Pregunta pregunta, List<ItemRespuestaDTO> respuestas, OpcionDeRespuesta opcion) {
-        for (ItemRespuestaDTO itemDto : respuestas) {
+        List<String> errores = new ArrayList<>();
+        for (ItemOpcionDeRespuesta itemOpcion : opcion.getItems()) {
+            ItemRespuestaDTO ponderado = respuestas.stream()
+                    .filter(r -> Objects.equals(r.getOrden(), itemOpcion.getOrden()))
+                    .findFirst()
+                    .orElse(null);
+            if (ponderado == null || ponderado.getPonderacion() == null) {
+                errores.add("Falta la ponderación de la opción " + itemOpcion.getOrden()
+                        + " (" + itemOpcion.getDescripcion() + ")");
+                continue;
+            }
             ItemsRespuesta item = new ItemsRespuesta();
-            item.setOrden(itemDto.getOrden());
-            item.setDescripcion(normalizar(itemDto.getDescripcion()));
-            item.setPonderacion(itemDto.getPonderacion());
+            item.setOrden(itemOpcion.getOrden());
+            item.setDescripcion(itemOpcion.getDescripcion());
+            item.setPonderacion(ponderado.getPonderacion());
             item.setOpcionDeRespuesta(opcion);
             pregunta.agregarItemRespuesta(item);
+        }
+        if (!errores.isEmpty()) {
+            throw new ValidacionException(errores);
         }
     }
 
