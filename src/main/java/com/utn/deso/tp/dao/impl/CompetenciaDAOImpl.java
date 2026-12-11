@@ -58,11 +58,12 @@ public class CompetenciaDAOImpl  implements CompetenciaDAO {
 
      return query.getResultList();
  }
+ @Override
  public Competencia buscarPorCodigo (String codigo){
      if (codigo==null || codigo.isBlank()){
          return null;
      }
-     String jpql= "SELECT c FROM commpetencia c WHERE c.eliminado=false AND UPPER (c.codigo)=UPPER(:CODIGO)";
+     String jpql= "SELECT c FROM Competencia c WHERE c.eliminado=false AND UPPER(c.codigo)=UPPER(:codigo)";
      return em.createQuery(jpql, Competencia.class)
              .setParameter("codigo", codigo.trim())
              .getResultStream()

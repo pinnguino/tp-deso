@@ -4,6 +4,7 @@ import com.utn.deso.tp.dao.AuditoriaDAO;
 import com.utn.deso.tp.dao.UsuarioDAO;
 import com.utn.deso.tp.entidad.usuariosycandidatos.RegistroAuditoria;
 import com.utn.deso.tp.entidad.usuariosycandidatos.Usuario;
+import com.utn.deso.tp.excepciones.ReglaNegocioException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -20,9 +21,11 @@ public class GestorAuditoria {
     }
 
     public void registrarOperacion(String usuario, String operacion, String entidad) {
-        Usuario usuarioEncontrado = usuarioDAO.buscarPorNombre(usuario);
+        // CU001, requerimientos especiales: el identificador de usuario es siempre en mayúsculas
+        Usuario usuarioEncontrado = usuario == null
+                ? null : usuarioDAO.buscarPorNombre(usuario.trim().toUpperCase(java.util.Locale.ROOT));
         if (usuarioEncontrado == null) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "No se puede registrar la operación porque el usuario no existe: " + usuario);
         }
 
