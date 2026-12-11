@@ -97,6 +97,96 @@ class GestorFactoresTest {
         assertEquals(5, excepcion.getErrores().size());
     }
 
+    @Test
+    void gestionarFactoresFallaSiNoHayCompetencias() {
+        crearGestor();
+        when(competenciaDAO.buscarPorCriterio(null)).thenReturn(List.of());
+
+        ReglaNegocioException excepcion = assertThrows(ReglaNegocioException.class,
+                () -> gestor.gestionarFactores());
+
+        assertEquals("Para gestionar factores debe existir por lo menos una competencia",
+                excepcion.getMessage());
+    }
+
+    @Test
+    void gestionarFactoresNoFallaSiHayCompetencias() {
+        crearGestor();
+        Competencia competencia = new Competencia();
+        competencia.setNombre("COMPETENCIA");
+        when(competenciaDAO.buscarPorCriterio(null)).thenReturn(List.of(competencia));
+
+        gestor.gestionarFactores();
+    }
+
+    @Test
+    void modificarFactorActualizaNombreDescripcionYNroDeOrden() {
+        crearGestor();
+        Competencia competencia = new Competencia();
+        competencia.setId(2L);
+        competencia.setNombre("COMPETENCIA");
+        Factor factor = new Factor();
+        factor.setId(3L);
+        factor.setCodigo("F1");
+        factor.setNombre("VIEJO");
+        factor.setNroOrden(1);
+        factor.setEliminado(false);
+        factor.setCompetencia(competencia);
+        competencia.getFactores().add(factor);
+        when(factorDAO.buscarPorId(3L)).thenReturn(factor);
+        when(competenciaDAO.buscarPorCriterio("COMPETENCIA")).thenReturn(List.of(competencia));
+        when(factorDAO.buscarPorCriterio(null, null)).thenReturn(List.of(factor));
+        FactorDTO dto = new FactorDTO();
+        dto.setId(3L);
+        dto.setNombre("NUEVO");
+        dto.setDescripcion("NUEVA DESCRIPCION");
+        dto.setNombreCompetencia("COMPETENCIA");
+        dto.setNroOrden(2);
+
+        gestor.modificarFactor(dto);
+
+        verify(factorDAO).actualizar(factor);
+        assertEquals("NUEVO", factor.getNombre());
+        assertEquals("NUEVA DESCRIPCION", factor.getDescripcion());
+        assertEquals(2, factor.getNroOrden());
+    }
+
+    @Test
+    void modificarFactorRechazaNroDeOrdenOcupado() {
+        crearGestor();
+        Competencia competencia = new Competencia();
+        competencia.setId(2L);
+        competencia.setNombre("COMPETENCIA");
+        Factor factor = new Factor();
+        factor.setId(3L);
+        factor.setNombre("VIEJO");
+        factor.setNroOrden(1);
+        factor.setEliminado(false);
+        factor.setCompetencia(competencia);
+        Factor otro = new Factor();
+        otro.setId(4L);
+        otro.setNombre("OTRO");
+        otro.setNroOrden(2);
+        otro.setEliminado(false);
+        competencia.getFactores().add(factor);
+        competencia.getFactores().add(otro);
+        when(factorDAO.buscarPorId(3L)).thenReturn(factor);
+        when(competenciaDAO.buscarPorCriterio("COMPETENCIA")).thenReturn(List.of(competencia));
+        when(factorDAO.buscarPorCriterio(null, null)).thenReturn(List.of(factor, otro));
+        FactorDTO dto = new FactorDTO();
+        dto.setId(3L);
+        dto.setNombre("NUEVO");
+        dto.setDescripcion("DESCRIPCION");
+        dto.setNombreCompetencia("COMPETENCIA");
+        dto.setNroOrden(2);
+
+        ReglaNegocioException excepcion = assertThrows(ReglaNegocioException.class,
+                () -> gestor.modificarFactor(dto));
+
+        assertEquals("El nro de orden ya existe para la competencia seleccionada", excepcion.getMessage());
+        verify(factorDAO, never()).actualizar(any());
+    }
+
     private Pregunta pregunta(Long id, String nombre) {
         Pregunta pregunta = new Pregunta();
         pregunta.setId(id);

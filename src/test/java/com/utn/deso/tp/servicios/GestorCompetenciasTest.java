@@ -3,6 +3,7 @@ package com.utn.deso.tp.servicios;
 import com.utn.deso.tp.dao.CompetenciaDAO;
 import com.utn.deso.tp.dto.CompetenciaDTO;
 import com.utn.deso.tp.entidad.competencias.Competencia;
+import com.utn.deso.tp.entidad.competencias.TipoCompetencia;
 import com.utn.deso.tp.excepciones.ReglaNegocioException;
 import com.utn.deso.tp.excepciones.ValidacionException;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,6 +91,39 @@ class GestorCompetenciasTest {
 
         verify(competenciaDAO).eliminar(7L);
         verify(gestorAuditoria).registrarOperacion("DOCENTE", "Baja de competencia: NOMBRE", "Competencia");
+    }
+
+    @Test
+    void gestionarCompetenciasDevuelveLasQueCoincidenConElNombre() {
+        Competencia competencia = competencia(7L, "NOMBRE");
+        competencia.setCodigo("C1");
+        competencia.setDescripcion("DESCRIPCION");
+        competencia.setTipo(TipoCompetencia.TECNICA);
+        when(competenciaDAO.buscarPorCriterio("NOM")).thenReturn(List.of(competencia));
+
+        List<CompetenciaDTO> resultado = gestor.gestionarCompetencias("NOM");
+
+        assertEquals(1, resultado.size());
+        assertEquals(7L, resultado.get(0).getId());
+        assertEquals("C1", resultado.get(0).getCodigo());
+        assertEquals("NOMBRE", resultado.get(0).getNombre());
+        assertEquals("TECNICA", resultado.get(0).getTipo());
+    }
+
+    @Test
+    void modificarCompetenciaActualizaNombreYDescripcion() {
+        Competencia competencia = competencia(7L, "NOMBRE");
+        when(competenciaDAO.buscarPorId(7L)).thenReturn(competencia);
+        when(competenciaDAO.buscarPorCriterio("NUEVO NOMBRE")).thenReturn(List.of(competencia));
+        CompetenciaDTO dto = dto(null, "nuevo nombre");
+        dto.setId(7L);
+        dto.setDescripcion("nueva descripcion");
+
+        gestor.modificarCompetencia(dto);
+
+        verify(competenciaDAO).actualizar(competencia);
+        assertEquals("NUEVO NOMBRE", competencia.getNombre());
+        assertEquals("NUEVA DESCRIPCION", competencia.getDescripcion());
     }
 
     private Competencia competencia(Long id, String nombre) {

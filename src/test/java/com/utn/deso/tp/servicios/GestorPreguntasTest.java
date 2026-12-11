@@ -6,6 +6,7 @@ import com.utn.deso.tp.dao.PreguntasDAO;
 import com.utn.deso.tp.dto.ItemRespuestaDTO;
 import com.utn.deso.tp.dto.OpcionDeRespuestaDTO;
 import com.utn.deso.tp.dto.PreguntaDTO;
+import com.utn.deso.tp.entidad.competencias.Competencia;
 import com.utn.deso.tp.entidad.competencias.Factor;
 import com.utn.deso.tp.entidad.preguntas.ItemOpcionDeRespuesta;
 import com.utn.deso.tp.entidad.preguntas.OpcionDeRespuesta;
@@ -131,6 +132,90 @@ class GestorPreguntasTest {
 
         assertEquals("El Orden de visualización debe ser consecutivo comenzando en 1",
                 excepcion.getErrores().get(0));
+    }
+
+    @Test
+    void buscarPreguntasFiltraEliminadasYMapeaCompetenciaYFactor() {
+        Competencia competencia = new Competencia();
+        competencia.setNombre("COMPETENCIA");
+        Factor factor = factor(1L);
+        factor.setNombre("FACTOR");
+        factor.setCompetencia(competencia);
+        Pregunta vigente = new Pregunta();
+        vigente.setId(9L);
+        vigente.setNombre("NOMBRE");
+        vigente.setEnunciado("ENUNCIADO");
+        vigente.setEliminado(false);
+        vigente.setFactor(factor);
+        Pregunta eliminada = new Pregunta();
+        eliminada.setId(10L);
+        eliminada.setNombre("OTRA");
+        eliminada.setEliminado(true);
+        eliminada.setFactor(factor);
+        when(preguntasDAO.buscarPorCriterio("COMPETENCIA", "FACTOR", "NOMBRE"))
+                .thenReturn(List.of(vigente, eliminada));
+
+        List<PreguntaDTO> resultado = gestor.buscarPreguntas("COMPETENCIA", "FACTOR", "NOMBRE");
+
+        assertEquals(1, resultado.size());
+        assertEquals(9L, resultado.get(0).getId());
+        assertEquals("COMPETENCIA", resultado.get(0).getNombreCompetencia());
+        assertEquals("FACTOR", resultado.get(0).getNombreFactor());
+    }
+
+    @Test
+    void modificarPreguntaActualizaDatosYRecargaItems() {
+        Pregunta pregunta = new Pregunta();
+        pregunta.setId(9L);
+        pregunta.setNombre("VIEJO");
+        pregunta.setEnunciado("VIEJO");
+        pregunta.setEliminado(false);
+        pregunta.setFactor(factor(1L));
+        when(preguntasDAO.buscarPorId(9L)).thenReturn(pregunta);
+        when(opcionDeRespuestaDAO.buscarPorId(5L)).thenReturn(opcionConItems(5L));
+        when(preguntasDAO.existePregunta("NOMBRE", "ENUNCIADO", 1L)).thenReturn(false);
+        PreguntaDTO dto = dtoPregunta(List.of(ponderado(1, 4.0), ponderado(2, 6.0)));
+        dto.setId(9L);
+
+        gestor.modificarPregunta(dto);
+
+        verify(preguntasDAO).actualizar(pregunta);
+        assertEquals("NOMBRE", pregunta.getNombre());
+        assertEquals("ENUNCIADO", pregunta.getEnunciado());
+        assertEquals(2, pregunta.getItems().size());
+        assertEquals("A", pregunta.getItems().get(0).getDescripcion());
+    }
+
+    @Test
+    void modificarOpcionRespuestaActualizaDescripcionesPorOrden() {
+        OpcionDeRespuesta opcion = opcionConItems(5L);
+        when(opcionDeRespuestaDAO.buscarPorId(5L)).thenReturn(opcion);
+        OpcionDeRespuestaDTO dto = new OpcionDeRespuestaDTO();
+        dto.setId(5L);
+        dto.setDescripcion("NUEVA DESCRIPCION");
+        dto.setItems(new ArrayList<>(List.of(item(1, "A1"), item(2, "B2"))));
+
+        gestor.modificarOpcionRespuesta(dto);
+
+        verify(opcionDeRespuestaDAO).actualizar(opcion);
+        assertEquals("NUEVA DESCRIPCION", opcion.getDescripcion());
+        assertEquals("A1", opcion.getItems().get(0).getDescripcion());
+        assertEquals("B2", opcion.getItems().get(1).getDescripcion());
+    }
+
+    @Test
+    void modificarOpcionRespuestaRechazaCambiarCantidadDeOpciones() {
+        when(opcionDeRespuestaDAO.buscarPorId(5L)).thenReturn(opcionConItems(5L));
+        OpcionDeRespuestaDTO dto = new OpcionDeRespuestaDTO();
+        dto.setId(5L);
+        dto.setDescripcion("DESCRIPCION");
+        dto.setItems(new ArrayList<>(List.of(item(1, "A"))));
+
+        ValidacionException excepcion = assertThrows(ValidacionException.class,
+                () -> gestor.modificarOpcionRespuesta(dto));
+
+        assertEquals("No se pueden agregar ni quitar opciones de respuesta", excepcion.getErrores().get(0));
+        verify(opcionDeRespuestaDAO, never()).actualizar(any());
     }
 
     private Factor factor(Long id) {
