@@ -149,7 +149,7 @@ public class GestorFactores {
     private void validarNroOrden(Competencia competencia, Integer nroOrden, Long idFactorExcluido) {
         boolean ocupado = competencia.getFactores().stream()
                 .filter(f -> !Boolean.TRUE.equals(f.getEliminado()))
-                .filter(f -> !Objects.equals(f.getId(), idFactorExcluido))
+                .filter(f -> idFactorExcluido == null || !idFactorExcluido.equals(f.getId()))
                 .anyMatch(f -> Objects.equals(f.getNroOrden(), nroOrden));
         if (ocupado) {
             throw new ReglaNegocioException("El nro de orden ya existe para la competencia seleccionada");
