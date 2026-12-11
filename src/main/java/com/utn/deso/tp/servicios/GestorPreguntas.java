@@ -41,7 +41,7 @@ public class GestorPreguntas {
             throw new IllegalArgumentException("El factor no existe o ha sido eliminado");
         }
 
-        OpcionDeRespuesta opcion= opcionDeRespuestaDAO.buscarPorId(dto.getIdOpcionDeRespuesta());
+        OpcionDeRespuesta opcion= opcionDeRespuestaDAO.buscarPorId(dto.getIdOpcionRespuesta());
         if(opcion==null || Boolean.TRUE.equals(opcion.getEliminado())) {
             throw new IllegalArgumentException("La opcion de respuesta no existe o ha sido eliminada");
         }
@@ -96,7 +96,7 @@ public class GestorPreguntas {
         if(pregunta==null || Boolean.TRUE.equals(pregunta.getEliminado())){
             throw new IllegalArgumentException("La pregunta que se desea modificar has sido elimindo");
         }
-        OpcionDeRespuesta opcion= opcionDeRespuestaDAO.buscarPorId(dto.getIdOpcionDeRespuesta());
+        OpcionDeRespuesta opcion= opcionDeRespuestaDAO.buscarPorId(dto.getIdOpcionRespuesta());
         if (opcion==null || Boolean.TRUE.equals(opcion.getEliminado())){
             throw new IllegalArgumentException("La opcion de respuesta seleccionada no existe");
         }
@@ -292,7 +292,7 @@ public class GestorPreguntas {
     private void validarDatosPregunta(PreguntaDTO dto, boolean esAlta) {
         if (dto == null
                 || (esAlta && dto.getIdFactor() == null)
-                || dto.getIdOpcionDeRespuesta() == null
+                || dto.getIdOpcionRespuesta() == null
                 || dto.getNombre() == null || dto.getNombre().isBlank()
                 || dto.getEnunciado() == null || dto.getEnunciado().isBlank()
                 || dto.getRespuestas() == null || dto.getRespuestas().isEmpty()) {

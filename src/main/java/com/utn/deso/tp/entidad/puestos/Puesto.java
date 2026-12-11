@@ -42,4 +42,9 @@ public class Puesto {
     // Composición: el puesto se compone de sus competencias con ponderación requerida
     @OneToMany(mappedBy = "puesto", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PuestoCompetencia> competencias = new ArrayList<>();
+
+    public void agregarCompetencia(PuestoCompetencia puestoCompetencia) {
+        this.competencias.add(puestoCompetencia);
+        puestoCompetencia.setPuesto(this);
+    }
 }

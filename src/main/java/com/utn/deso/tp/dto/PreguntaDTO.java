@@ -18,7 +18,7 @@ public class PreguntaDTO {
     private String enunciado;
     private String descripcion;
     private Long idFactor;
-    private Long idOpcionDeRespuesta;
+    private Long idOpcionRespuesta;
     private String nombreCompetencia;
     private String nombreFactor;
     private List<ItemRespuestaDTO> respuestas = new ArrayList<>();
