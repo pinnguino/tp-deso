@@ -1,0 +1,13 @@
+# Copiar este archivo como application-dev.properties (no se sube a git) y completar las contraseñas.
+# Se activa con: --spring.profiles.active=dev
+#
+# Usuarios iniciales: se cargan al arrancar solo si no existen. Si una contraseña está vacía,
+# ese usuario no se crea.
+app.usuarios-iniciales.sgallardo.tipo=CANDIDATO
+app.usuarios-iniciales.sgallardo.contrasenia=
+app.usuarios-iniciales.kkerke.tipo=CANDIDATO
+app.usuarios-iniciales.kkerke.contrasenia=
+app.usuarios-iniciales.fdeibe.tipo=CANDIDATO
+app.usuarios-iniciales.fdeibe.contrasenia=
+app.usuarios-iniciales.docente.tipo=CONSULTOR
+app.usuarios-iniciales.docente.contrasenia=

@@ -5,6 +5,7 @@ import com.utn.deso.tp.entidad.usuariosycandidatos.Usuario;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class UsuarioDAOImpl implements UsuarioDAO {
@@ -21,5 +22,11 @@ public class UsuarioDAOImpl implements UsuarioDAO {
                 .getResultStream()
                 .findFirst()
                 .orElse(null);
+    }
+
+    @Override
+    @Transactional
+    public void guardar(Usuario usuario) {
+        em.persist(usuario);
     }
 }
