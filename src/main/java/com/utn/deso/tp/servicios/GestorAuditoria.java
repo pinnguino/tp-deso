@@ -1,4 +1,4 @@
-package com.utn.deso.tp.gestor;
+package com.utn.deso.tp.servicios;
 
 import com.utn.deso.tp.dao.AuditoriaDAO;
 import com.utn.deso.tp.dao.UsuarioDAO;

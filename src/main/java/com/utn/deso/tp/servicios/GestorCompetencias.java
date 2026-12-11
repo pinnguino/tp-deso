@@ -1,4 +1,4 @@
-package com.utn.deso.tp.gestor;
+package com.utn.deso.tp.servicios;
 
 import com.utn.deso.tp.dao.CompetenciaDAO;
 import com.utn.deso.tp.dto.CompetenciaDTO;
