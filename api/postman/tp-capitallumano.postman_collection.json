@@ -1,0 +1,552 @@
+{
+  "info": {
+    "name": "TP Capit@l Humano - API",
+    "description": "Coleccion de prueba de la API REST del TP. Ejecutar primero CU001 > Login: guarda el token, el usuario y el tipo de usuario en variables de coleccion. En el entorno configurar `contrasenia` con la clave del usuario inicial. Los ids de los ejemplos corresponden al seed del perfil dev en una base recien arrancada.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "usuario", "value": "" },
+    { "key": "tipoUsuario", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "CU001 - Autenticacion",
+      "item": [
+        {
+          "name": "Login (guarda token, usuario y tipo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data) {",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "  if (data.usuario) pm.collectionVariables.set('usuario', data.usuario);",
+                  "  if (data.tipoUsuario) pm.collectionVariables.set('tipoUsuario', data.tipoUsuario);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasenia\": \"{{contrasenia}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Consultar sesion",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/sesion"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        },
+        {
+          "name": "Autenticar candidato (sin token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoDocumento\": \"DNI\",\n  \"nroDocumento\": \"30111222\",\n  \"clave\": \"CAND0001\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/candidato"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU006 - Candidatos",
+      "item": [
+        {
+          "name": "Importar archivo (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "archivo", "type": "file", "src": "/tmp/candidatos.csv" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/candidatos/importar-archivo"
+          }
+        },
+        {
+          "name": "Importar por ruta del servidor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rutaArchivo\": \"/tmp/candidatos.csv\"\n}"
+            },
+            "url": "{{baseUrl}}/api/candidatos/importar"
+          }
+        },
+        {
+          "name": "Buscar candidatos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/candidatos?nroCandidato=C-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU008-CU011 - Puestos y empresas",
+      "item": [
+        {
+          "name": "Listar puestos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/puestos"
+          }
+        },
+        {
+          "name": "Obtener puesto 1",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/puestos/1"
+          }
+        },
+        {
+          "name": "Alta de puesto",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"P002\",\n  \"nombrePuesto\": \"DESARROLLADOR\",\n  \"descripcion\": \"PUESTO DE DESARROLLO\",\n  \"empresa\": \"ACME\",\n  \"competencias\": [\n    { \"idCompetencia\": 1, \"ponderacionRequerida\": 6.0 },\n    { \"idCompetencia\": 2, \"ponderacionRequerida\": 4.0 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/puestos"
+          }
+        },
+        {
+          "name": "Modificar puesto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"codigo\": \"P001\",\n  \"nombrePuesto\": \"ANALISTA DE RRHH\",\n  \"descripcion\": \"PUESTO DE ANALISIS DE RRHH\",\n  \"empresa\": \"CAPITAL HUMANO\",\n  \"competencias\": [\n    { \"idCompetencia\": 1, \"ponderacionRequerida\": 5.0 },\n    { \"idCompetencia\": 2, \"ponderacionRequerida\": 5.0 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/puestos"
+          }
+        },
+        {
+          "name": "Baja de puesto",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/puestos/2"
+          }
+        },
+        {
+          "name": "Listar empresas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/empresas"
+          }
+        },
+        {
+          "name": "Alta de empresa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razonSocial\": \"NUEVA EMPRESA\",\n  \"cuit\": \"30-33333333-3\"\n}"
+            },
+            "url": "{{baseUrl}}/api/empresas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU012-CU015 - Competencias",
+      "item": [
+        {
+          "name": "Listar competencias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/competencias"
+          }
+        },
+        {
+          "name": "Alta de competencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"C3\",\n  \"nombre\": \"ANALISIS\",\n  \"descripcion\": \"CAPACIDAD DE ANALISIS\",\n  \"tipo\": \"TECNICA\"\n}"
+            },
+            "url": "{{baseUrl}}/api/competencias"
+          }
+        },
+        {
+          "name": "Modificar competencia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 3,\n  \"nombre\": \"ANALISIS AVANZADO\",\n  \"descripcion\": \"CAPACIDAD DE ANALISIS AVANZADA\"\n}"
+            },
+            "url": "{{baseUrl}}/api/competencias"
+          }
+        },
+        {
+          "name": "Baja de competencia",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/competencias/3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU016-CU019 - Factores",
+      "item": [
+        {
+          "name": "Listar factores",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/factores"
+          }
+        },
+        {
+          "name": "Alta de factor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"F5\",\n  \"nombre\": \"NUEVO FACTOR\",\n  \"descripcion\": \"DESCRIPCION\",\n  \"nroOrden\": 3,\n  \"nombreCompetencia\": \"COMUNICACION\"\n}"
+            },
+            "url": "{{baseUrl}}/api/factores"
+          }
+        },
+        {
+          "name": "Modificar factor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 5,\n  \"nombre\": \"FACTOR MODIFICADO\",\n  \"descripcion\": \"NUEVA DESCRIPCION\",\n  \"nroOrden\": 3,\n  \"nombreCompetencia\": \"COMUNICACION\"\n}"
+            },
+            "url": "{{baseUrl}}/api/factores"
+          }
+        },
+        {
+          "name": "Baja de factor",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/factores/5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU020-CU023 - Preguntas",
+      "item": [
+        {
+          "name": "Listar preguntas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/preguntas"
+          }
+        },
+        {
+          "name": "Alta de pregunta",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"P3\",\n  \"enunciado\": \"PREGUNTA 3\",\n  \"idFactor\": 1,\n  \"idOpcionRespuesta\": 1,\n  \"respuestas\": [\n    { \"orden\": 1, \"ponderacion\": 1.0 },\n    { \"orden\": 2, \"ponderacion\": 2.0 },\n    { \"orden\": 3, \"ponderacion\": 3.0 },\n    { \"orden\": 4, \"ponderacion\": 4.0 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/preguntas"
+          }
+        },
+        {
+          "name": "Modificar pregunta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9,\n  \"nombre\": \"P3\",\n  \"enunciado\": \"PREGUNTA 3 MODIFICADA\",\n  \"idOpcionRespuesta\": 1,\n  \"respuestas\": [\n    { \"orden\": 1, \"ponderacion\": 1.0 },\n    { \"orden\": 2, \"ponderacion\": 2.0 },\n    { \"orden\": 3, \"ponderacion\": 3.0 },\n    { \"orden\": 4, \"ponderacion\": 4.0 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/preguntas"
+          }
+        },
+        {
+          "name": "Baja de pregunta",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/preguntas/9"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU024-CU031 - Opciones de respuesta",
+      "item": [
+        {
+          "name": "Listar opciones",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/opciones-respuesta"
+          }
+        },
+        {
+          "name": "Alta de opcion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"ESCALA SI NO\",\n  \"descripcion\": \"ESCALA DE DOS VALORES\",\n  \"items\": [\n    { \"orden\": 1, \"descripcion\": \"NO\" },\n    { \"orden\": 2, \"descripcion\": \"SI\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/opciones-respuesta"
+          }
+        },
+        {
+          "name": "Modificar opcion",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 2,\n  \"descripcion\": \"NUEVA DESCRIPCION\",\n  \"items\": [\n    { \"orden\": 1, \"descripcion\": \"NO\" },\n    { \"orden\": 2, \"descripcion\": \"SI\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/opciones-respuesta"
+          }
+        },
+        {
+          "name": "Baja de opcion",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/opciones-respuesta/2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU025 - Evaluar candidatos",
+      "item": [
+        {
+          "name": "Validar cuestionarios",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"nroCandidato\": \"C-1\", \"apellido\": \"PEREZ\", \"nombre\": \"ANA\", \"tipoDocumento\": \"DNI\", \"nroDocumento\": \"30111222\" }\n]"
+            },
+            "url": "{{baseUrl}}/api/evaluaciones/validar-cuestionarios"
+          }
+        },
+        {
+          "name": "Generar claves",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"nroCandidato\": \"C-1\", \"apellido\": \"PEREZ\", \"nombre\": \"ANA\", \"tipoDocumento\": \"DNI\", \"nroDocumento\": \"30111222\" }\n]"
+            },
+            "url": "{{baseUrl}}/api/evaluaciones/claves"
+          }
+        },
+        {
+          "name": "Competencias del puesto",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/puestos/1/competencias"
+          }
+        },
+        {
+          "name": "Condiciones de factores",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/puestos/1/condiciones-factores"
+          }
+        },
+        {
+          "name": "Listar evaluaciones del puesto",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/evaluaciones?idPuesto=1"
+          }
+        },
+        {
+          "name": "Crear evaluacion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idPuesto\": 1,\n  \"claves\": [\n    { \"nroCandidato\": \"C-1\", \"apellido\": \"PEREZ\", \"nombre\": \"ANA\", \"tipoDocumento\": \"DNI\", \"nroDocumento\": \"30111222\", \"claveIngreso\": \"ABCD1234\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/evaluaciones"
+          }
+        },
+        {
+          "name": "Exportar claves a Excel",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idPuesto\": 1,\n  \"claves\": [\n    { \"nroCandidato\": \"C-1\", \"apellido\": \"PEREZ\", \"nombre\": \"ANA\", \"tipoDocumento\": \"DNI\", \"nroDocumento\": \"30111222\", \"claveIngreso\": \"ABCD1234\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/evaluaciones/exportar-claves"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU026 - Cuestionario del candidato",
+      "item": [
+        {
+          "name": "Cuestionario activo (sin token)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cuestionarios/C-1/activo"
+          }
+        },
+        {
+          "name": "Iniciar cuestionario (sin token)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/cuestionarios/1/iniciar"
+          }
+        },
+        {
+          "name": "Guardar respuestas del bloque (sin token)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"5\": 2,\n  \"6\": 4\n}"
+            },
+            "url": "{{baseUrl}}/api/cuestionarios/1/respuestas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CU027-CU028 - Reportes",
+      "item": [
+        {
+          "name": "Reporte comparativo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/evaluaciones/reporte-comparativo?idPuesto=1&nroCandidato=C-1"
+          }
+        },
+        {
+          "name": "Orden de merito",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idPuesto\": 1,\n  \"idsEvaluaciones\": []\n}"
+            },
+            "url": "{{baseUrl}}/api/evaluaciones/orden-merito"
+          }
+        }
+      ]
+    }
+  ]
+}
