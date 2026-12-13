@@ -10,5 +10,6 @@ public interface PreguntasDAO {
     void eliminar (Long id);
     Pregunta buscarPorId (Long id);
     Boolean existePregunta (String nombre, String enunciado, Long idFactor);
+    Boolean existePregunta (String nombre, String enunciado, Long idFactor, Long idExcluir);
     List<Pregunta> buscarPorCriterio(String competencia, String factor, String nombre);
 }

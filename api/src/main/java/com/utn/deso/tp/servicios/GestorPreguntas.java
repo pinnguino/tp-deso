@@ -91,7 +91,7 @@ public class GestorPreguntas {
         // CU022, paso 2.C: ya existe otra pregunta con ese nombre o enunciado en el mismo factor
         boolean cambio = !Objects.equals(pregunta.getNombre(), nombre)
                 || !Objects.equals(pregunta.getEnunciado(), enunciado);
-        if (cambio && preguntasDAO.existePregunta(nombre, enunciado, pregunta.getFactor().getId())) {
+        if (cambio && preguntasDAO.existePregunta(nombre, enunciado, pregunta.getFactor().getId(), pregunta.getId())) {
             throw new ReglaNegocioException("La pregunta ya existe definida para esa competencia y factor");
         }
 

@@ -47,14 +47,25 @@ public class PreguntasDAOImpl  implements PreguntasDAO {
 
     @Override
     public Boolean existePregunta(String nombre, String enunciado, Long idFactor) {
+        return existePregunta(nombre, enunciado, idFactor, null);
+    }
+
+    @Override
+    public Boolean existePregunta(String nombre, String enunciado, Long idFactor, Long idExcluir) {
         String jpql = "SELECT COUNT(p) FROM Factor f JOIN f.preguntas p " +
                 "WHERE f.id = :idFactor AND p.eliminado = false " +
                 "AND (UPPER(p.nombre) = UPPER(:nombre) OR UPPER(p.enunciado) = UPPER(:enunciado))";
-        Long cantidad=em.createQuery(jpql, Long.class)
+        if (idExcluir != null) {
+            jpql += " AND p.id <> :idExcluir";
+        }
+        TypedQuery<Long> query = em.createQuery(jpql, Long.class)
                 .setParameter("idFactor", idFactor)
                 .setParameter("nombre", nombre)
-                .setParameter("enunciado", enunciado)
-                .getSingleResult();
+                .setParameter("enunciado", enunciado);
+        if (idExcluir != null) {
+            query.setParameter("idExcluir", idExcluir);
+        }
+        Long cantidad = query.getSingleResult();
         return cantidad > 0;
     }
 

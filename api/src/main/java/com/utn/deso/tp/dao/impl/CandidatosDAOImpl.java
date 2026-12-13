@@ -48,6 +48,9 @@ public class CandidatosDAOImpl implements CandidatosDAO {
         StringBuilder jpql = new StringBuilder("SELECT c FROM Candidato c");
         List<String> condiciones = new ArrayList<>();
 
+        // CU006/CU025: los candidatos con baja lógica no se listan ni se pueden evaluar
+        condiciones.add("c.eliminado = false");
+
         if (apellido != null && !apellido.isBlank()) {
             condiciones.add("LOWER(c.apellido) LIKE :apellido");
         }

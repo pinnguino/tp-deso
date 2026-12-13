@@ -188,12 +188,13 @@ class GestorPreguntasTest {
         pregunta.setFactor(factor(1L));
         when(preguntasDAO.buscarPorId(9L)).thenReturn(pregunta);
         when(opcionDeRespuestaDAO.buscarPorId(5L)).thenReturn(opcionConItems(5L));
-        when(preguntasDAO.existePregunta("NOMBRE", "ENUNCIADO", 1L)).thenReturn(false);
+        when(preguntasDAO.existePregunta("NOMBRE", "ENUNCIADO", 1L, 9L)).thenReturn(false);
         PreguntaDTO dto = dtoPregunta(List.of(ponderado(1, 4.0), ponderado(2, 6.0)));
         dto.setId(9L);
 
         gestor.modificarPregunta(dto);
 
+        verify(preguntasDAO).existePregunta("NOMBRE", "ENUNCIADO", 1L, 9L);
         verify(preguntasDAO).actualizar(pregunta);
         assertEquals("NOMBRE", pregunta.getNombre());
         assertEquals("ENUNCIADO", pregunta.getEnunciado());

@@ -14,12 +14,14 @@ El contrato de la API para el frontend está en `docs/contrato-api-frontend.md`.
 - Lombok, Apache POI (exportación `.xls`), `spring-security-crypto` (BCrypt)
 - Patrón DAO (interfaces en `dao/`, implementaciones en `dao/impl/`) y lógica de negocio en `servicios/`
 - API REST en `api/`
+- Frontend Next.js 15 + React 19 + TypeScript en `frontend/` (integración completa con la API)
 - Datos de ejemplo automáticos en el perfil `dev` (`CargadorDatosIniciales`)
 
 ## Requisitos
 
 - JDK 25
 - No hace falta tener Maven instalado: se usa `./mvnw`
+- Node.js 20 o superior y npm (frontend)
 
 ## Correr las pruebas
 
@@ -90,6 +92,25 @@ La cobertura supera el 80% en al menos tres gestores de la capa de servicio: `Ge
 
 Los `id` son generados por la base: el frontend debe descubrirlos con los endpoints de consulta y no
 asumirlos. Las claves de ingreso de los candidatos sí son fijas para facilitar las pruebas.
+
+## Levantar el frontend
+
+El frontend vive en `frontend/` y consume la API real (sin datos de demostración). Detalle completo en
+`frontend/README.md`.
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local     # NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api
+npm run dev                    # http://localhost:3000
+```
+
+La API debe estar corriendo con el perfil `dev` (CORS habilitado para `localhost:3000`). Credenciales del seed:
+
+| Perfil | Credenciales |
+| :-- | :-- |
+| Consultor | usuario `docente`, contraseña definida en `application-dev.properties` (entorno de este TP: `capital2026`) |
+| Candidato | `DNI 30111222` + clave `CAND0001` (también `30222333`/`CAND0002` y `30333444`/`CAND0003`) |
 
 ## Autenticación
 
@@ -265,8 +286,8 @@ exportación Excel, CU027 y CU032) y CU029 a CU031.
 
 ## Limitaciones y desviaciones conocidas
 
-- **No hay frontend Next.js todavía**: el contrato detallado para construirlo está en
-  `docs/contrato-api-frontend.md`.
+- **Frontend integrado**: `frontend/` consume la API real para CU001, CU006, CU008–CU010, CU012/CU013,
+  CU016/CU017, CU020–CU025 y CU026–CU028. CU007 y CU033 siguen fuera de alcance (ver `frontend/README.md`).
 - **Autenticación local con BCrypt** (`ServicioAutenticacionBD`) en lugar del LDAP que menciona CU001, paso 5.
 - **Vigencia de sesión de 8 horas** y parámetros `app.cuestionario.*`: valores definidos por el equipo, sin
   respaldo en la documentación.
