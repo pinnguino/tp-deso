@@ -1,0 +1,45 @@
+@startuml uc_Datos_Basicos
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+	BackgroundColor #F5ECD7
+	BorderColor #5A4A2F
+}
+
+actor "Consultor\n//(from Actores)//" as Consultor
+
+usecase "CDU012 - Gestionar\nCompetencias" as CDU012
+usecase "CDU013 - Dar de Alta\nCompetencia" as CDU013
+usecase "CDU014 - Modificar\nCompetencia" as CDU014
+usecase "CDU015 - Dar de baja\nCompetencia" as CDU015
+usecase "CDU016 - Gestionar\nFactores" as CDU016
+usecase "CDU017 - Dar de Alta\nFactor" as CDU017
+usecase "CDU018 - Modificar\nFactor" as CDU018
+usecase "CDU019 - Dar de baja\nFactor" as CDU019
+usecase "CDU020 - Gestionar\nPreguntas" as CDU020
+usecase "CDU021 - Dar de Alta\nPregunta" as CDU021
+usecase "CDU022 - Modificar\nPregunta" as CDU022
+usecase "CDU023 - Dar de baja\nPregunta" as CDU023
+usecase "CDU024 - Gestionar\nopciones de\nrespuestas" as CDU024
+usecase "CDU033 - Generar\npregunta con IA" as CDU033
+
+Consultor -- CDU012
+Consultor -- CDU016
+Consultor -- CDU020
+
+' Competencias
+CDU013 .> CDU012 : <<extend>>
+CDU012 .> CDU014 : <<include>>
+CDU015 .> CDU012 : <<extend>>
+' Factores
+CDU017 .> CDU016 : <<extend>>
+CDU016 .> CDU018 : <<include>>
+CDU019 .> CDU016 : <<extend>>
+' Preguntas y opciones de respuesta
+CDU021 .> CDU020 : <<extend>>
+CDU020 .> CDU022 : <<include>>
+CDU023 .> CDU020 : <<extend>>
+CDU033 .> CDU021 : <<extend>>
+CDU024 .> CDU021 : <<extend>>
+CDU024 .> CDU022 : <<extend>>
+@enduml

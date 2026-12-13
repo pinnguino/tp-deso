@@ -1,0 +1,18 @@
+@startuml uc_Salidas
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+	BackgroundColor #F5ECD7
+	BorderColor #5A4A2F
+}
+
+actor "Consultor\n//(from Actores)//" as Consultor
+
+usecase "CDU007 - Exportar\nResultados" as CDU007
+usecase "CDU027 - Emitir\nReporte Comparativo" as CDU027
+usecase "CDU028 - Emitir\norden de mérito" as CDU028
+
+Consultor -- CDU007
+Consultor -- CDU027
+Consultor -- CDU028
+@enduml
