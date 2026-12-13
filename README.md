@@ -4,8 +4,9 @@ Sistema de evaluación de candidatos para la consultora de RR. HH. "Capit@l Huma
 competencias, factores, preguntas y opciones de respuesta; evalúa candidatos mediante cuestionarios y emite
 reportes (comparativo y orden de mérito).
 
-Las fuentes de verdad de análisis y diseño están en `docs/` y las decisiones de integración en `plan.md`.
-El contrato de la API para el frontend está en `docs/contrato-api-frontend.md`.
+Las fuentes de verdad de análisis y diseño están en `docs/` y las decisiones de integración en
+`docs/plan-integracion-frontend-backend.md`. El contrato de la API para el frontend está en
+`api/docs/contrato-api-frontend.md`.
 
 ## Stack
 
@@ -166,7 +167,7 @@ Base: `http://localhost:8080`. Todos los ejemplos asumen `TOKEN` con el valor de
 | 025 | GET | `/api/puestos/{id}/condiciones-factores` | — |
 | 026 | GET | `/api/cuestionarios/{nroCandidato}/activo` | sin token |
 | 026 | POST | `/api/cuestionarios/{id}/iniciar` | sin token |
-| 026 | PUT | `/api/cuestionarios/{id}/respuestas` | `{idPregunta: idOpcionDeRespuesta}` sin token |
+| 026 | PUT | `/api/cuestionarios/{id}/respuestas` | `{idPregunta: idItemRespuesta}` sin token |
 | 027 | GET | `/api/evaluaciones/reporte-comparativo` | `?idPuesto=&nroCandidato=` |
 | 028 | GET | `/api/evaluaciones` | `?idPuesto=` |
 | 028 | POST | `/api/evaluaciones/orden-merito` | `{idPuesto, idsEvaluaciones[]}` |
@@ -295,4 +296,4 @@ exportación Excel, CU027 y CU032) y CU029 a CU031.
   los endpoints de candidato no usan token y los de consultor sólo exigen sesión.
 - **H2 en memoria**: los datos se pierden al detener la aplicación.
 
-Detalle completo de las decisiones en `plan.md`.
+Detalle completo de las decisiones en `docs/plan-integracion-frontend-backend.md`.

@@ -144,5 +144,5 @@ Reglas que respeta el código:
    documento, apellido, nombre, puntaje, estado, fechas y accesos.
 4. No hay endpoint para "candidatos de una evaluación": el asistente de CU025 parte de la búsqueda de candidatos
    (`GET /api/candidatos`), que es lo que describe el flujo.
-5. `GET /api/candidatos` incluye candidatos con baja lógica, salvo que se aplique el filtro `eliminado = false` en
-   `CandidatosDAOImpl.buscarCandidatos` (ajuste preparado en el backend de este repositorio).
+5. `GET /api/candidatos` filtra los candidatos con baja lógica (`eliminado = false`) en
+   `CandidatosDAOImpl.buscarCandidatos`; el DTO sigue sin exponer `eliminado`.
